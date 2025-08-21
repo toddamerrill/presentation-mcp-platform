@@ -8,9 +8,9 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-# Check if Docker Compose is installed
-if ! command -v docker-compose &> /dev/null; then
-    echo "❌ Docker Compose is not installed. Please install Docker Compose first."
+# Check if Docker Compose is available
+if ! docker compose version &> /dev/null; then
+    echo "❌ Docker Compose is not available. Please ensure you have Docker with Compose support."
     exit 1
 fi
 
@@ -37,7 +37,7 @@ else
     echo "✅ .env file already exists"
 fi
 
-# Add MinIO to docker-compose for S3 storage
+# Add MinIO to docker-compose.yml for S3 storage
 if ! grep -q "minio:" docker-compose.yml; then
     echo "📦 Adding MinIO service to docker-compose.yml..."
     cat >> docker-compose.yml << EOF
@@ -61,11 +61,11 @@ fi
 
 # Build Docker images
 echo "🔨 Building Docker images..."
-docker-compose build
+docker compose build
 
 # Start services
 echo "🚀 Starting services..."
-docker-compose up -d
+docker compose up -d
 
 # Wait for services to be ready
 echo "⏳ Waiting for services to be ready..."
@@ -73,12 +73,12 @@ sleep 10
 
 # Create MinIO bucket
 echo "🪣 Creating MinIO bucket..."
-docker-compose exec minio mc alias set myminio http://localhost:9000 minioadmin minioadmin
-docker-compose exec minio mc mb myminio/presentations --ignore-existing
+docker compose exec minio mc alias set myminio http://localhost:9000 minioadmin minioadmin
+docker compose exec minio mc mb myminio/presentations --ignore-existing
 
 # Check service status
 echo "📊 Checking service status..."
-docker-compose ps
+docker compose ps
 
 echo "
 ✅ Setup complete!
@@ -94,6 +94,6 @@ Next steps:
 2. Configure Claude Desktop with the MCP client
 3. Test the integration with 'Create a presentation about [topic]'
 
-To view logs: docker-compose logs -f
-To stop services: docker-compose down
+To view logs: docker compose logs -f
+To stop services: docker compose down
 "

@@ -15,7 +15,7 @@ An enterprise-grade Model Context Protocol (MCP) platform that enables Claude to
 
 ### Prerequisites
 
-- Docker and Docker Compose
+- Docker (with Compose support)
 - Node.js 18+ (for local development)
 - Claude Desktop with MCP support
 
@@ -43,8 +43,8 @@ OAUTH_CLIENT_SECRET=your-client-secret
 
 4. Build and start the services:
 ```bash
-docker-compose build
-docker-compose up -d
+docker compose build
+docker compose up -d
 ```
 
 5. The platform will be available at:
@@ -176,7 +176,7 @@ POST /oauth/token
 
 1. Build production images:
 ```bash
-docker-compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml build
 ```
 
 2. Deploy to your container orchestration platform (Kubernetes, ECS, etc.)
