@@ -1,0 +1,83 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        
+    - name: Install dependencies - Gateway
+      working-directory: ./mcp-gateway
+      run: npm ci
+      
+    - name: Install dependencies - Presentation Server
+      working-directory: ./mcp-presentation-server
+      run: npm ci
+      
+    - name: Install dependencies - Infographic Server
+      working-directory: ./mcp-infographic-server
+      run: npm ci
+      
+    # Add tests here when implemented
+    # - name: Run tests
+    #   run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+      
+    - name: Build Docker images
+      run: docker-compose build
+      
+    - name: Save Docker images
+      run: |
+        docker save presentation-mcp-platform_mcp-gateway:latest -o gateway.tar
+        docker save presentation-mcp-platform_mcp-presentation:latest -o presentation.tar
+        docker save presentation-mcp-platform_mcp-infographic:latest -o infographic.tar
+        
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: docker-images
+        path: |
+          gateway.tar
+          presentation.tar
+          infographic.tar
+
+  security-scan:
+    needs: build
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run Trivy security scan
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'config'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: Upload Trivy scan results
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'

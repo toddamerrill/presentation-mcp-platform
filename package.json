@@ -1,0 +1,32 @@
+{
+  "name": "presentation-mcp-platform",
+  "version": "1.0.0",
+  "description": "Enterprise-grade MCP platform for automated presentation generation with Claude",
+  "private": true,
+  "scripts": {
+    "setup": "./setup.sh",
+    "start": "docker-compose up",
+    "stop": "docker-compose down",
+    "build": "docker-compose build",
+    "logs": "docker-compose logs -f",
+    "clean": "docker-compose down -v"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toddmerrill/presentation-mcp-platform.git"
+  },
+  "keywords": [
+    "mcp",
+    "claude",
+    "presentation",
+    "powerpoint",
+    "infographic",
+    "automation"
+  ],
+  "author": "Todd Merrill",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/toddmerrill/presentation-mcp-platform/issues"
+  },
+  "homepage": "https://github.com/toddmerrill/presentation-mcp-platform#readme"
+}
